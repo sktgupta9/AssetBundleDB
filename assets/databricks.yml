@@ -1,0 +1,42 @@
+# This is a Databricks asset bundle definition for assets.
+bundle:
+  name: assets
+  uuid: 0e6e9969-4f7d-4713-b0d3-684c80238f28
+
+artifacts:
+  python_artifact:
+    type: whl
+    build: uv build --wheel
+# Including all recources and nested folders
+include:  
+  - resources/*.yml
+  - resources/*/*.yml
+
+targets:
+  dev:
+    # The default target uses 'mode: development' to create a development copy.
+    # - Deployed resources get prefixed with '[dev my_user_name]'
+    # - Any job schedules and triggers are paused by default.
+    mode: development
+    default: true
+    workspace:
+      host: https://dbc-7ae011eb-69bd.cloud.databricks.com
+    permissions:
+      - group_name: admins
+    #  - user_name: sktgupta5@gmail.com
+        level: CAN_MANAGE
+    presets: # useful for handelling multi dev deployemnt to avoid conflicts
+      name_prefix: ${workspace.current_user.short_name}
+      source_linked_deployment: false # this option will force the job to select the rresources from .bundle not from actual src present here.
+
+  prod:
+    mode: production
+    workspace:
+      host: https://dbc-7ae011eb-69bd.cloud.databricks.com
+      # We explicitly deploy to /Workspace/Users/sktgupta5@gmail.com to make sure we only have a single copy.
+      root_path: /Workspace/prod/.bundle/${bundle.name}/${bundle.target}
+    permissions:
+      - group_name: admins
+        level: CAN_MANAGE
+      - user_name: sktgupta5@gmail.com
+        level: CAN_RUN

@@ -1,0 +1,12 @@
+resources:
+  jobs:
+    ingestion:
+      name: ingestion
+      tasks:
+        - task_key: dataingestion
+          notebook_task:
+            notebook_path: ../../src/notebooks/dataingestion.ipynb # replace path with actual asset bundle path and add extension
+            source: WORKSPACE
+      queue:
+        enabled: true
+      performance_target: PERFORMANCE_OPTIMIZED
